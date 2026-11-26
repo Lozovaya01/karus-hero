@@ -8,7 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="kit.css">
 <style>
-/* Вариант 23 — правки Юли к v22 (27.11): два варианта для пересылки (?var=1 / ?var=2).
+/* Вариант 24 — правка Юли к v23 (27.11): ламели в прелоадере не ходят туда-сюда через весь экран,
+   а слегка покачиваются бегущей волной (±12°), как в v22; финал — тот же доворот на пустую грань.
+   Внизу слева снова подпись, в другом стиле: «с 1996» крупно, черта, «Оператор наружной рекламы» в две строки.
+   Вариант 23 — правки Юли к v22 (27.11): два варианта для пересылки (?var=1 / ?var=2).
    Вариант 1 — ламели: шапка на белой подложке; прелоадер — ламели во весь экран, как на щите при наведении:
      граница поворота ходит туда-сюда (тёмная грань с логотипом ↔ светлая с волнами), в конце ламели доворачиваются
      на пустую грань и открывают сцену.
@@ -138,7 +141,12 @@ html.is-still{transition:none!important}
 /* низ: линия, подпись слева, Scroll со стрелкой справа */
 .s22-foot{position:absolute;left:8rem;right:8rem;bottom:3.6rem;color:var(--fg)}
 .s22-foot .hl{background:linear-gradient(90deg,var(--hair),var(--hair) 55%,transparent);opacity:.5}
-.s22-row{display:flex;align-items:center;justify-content:flex-end;padding-top:1.6rem}
+.s22-row{display:flex;align-items:center;justify-content:space-between;padding-top:1.6rem}
+/* подпись слева — по-новому: крупный год, тонкая черта, две строки обычным регистром (раньше — одна строка капсом) */
+.s22-since{display:flex;align-items:center;gap:1.6rem}
+.s22-since b{display:block;font-size:2.4rem;line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--fg)}
+.s22-since > i{width:1px;height:3.2rem;background:var(--hair)}
+.s22-since .t > span{display:block;font-size:1.3rem;line-height:1.7rem;font-weight:500;color:var(--fg-soft)}
 .s22-row .meta{color:var(--fg-soft)}
 .s22-down{display:flex;align-items:center;gap:1.2rem;color:var(--fg);cursor:pointer}
 .s22-down .meta{color:var(--fg)}
@@ -272,6 +280,7 @@ html.is-still{transition:none!important}
   <div class="s22-foot">
     <span class="hl" style="--d:2000ms"></span>
     <div class="s22-row">
+      <div class="s22-since"><span class="rv" style="--d:2200ms"><span><b>с&nbsp;1996</b></span></span><i class="fade" style="--d:2200ms;--i:1"></i><span class="rv t" style="--d:2200ms;--i:1"><span>Оператор<br>наружной рекламы</span></span></div>
       <a class="s22-down fade" style="--d:2200ms;--i:1" data-down aria-label="Прокрутить вниз"><span class="meta">Scroll</span><i></i></a>
     </div>
   </div>
@@ -418,7 +427,9 @@ html.is-still{transition:none!important}
   function pad(k) { return ('00' + Math.round(k * 100)).slice(-3); }
   var ov = null, LN = 32, LW = 192 / LN, LR = LW / (2 * Math.tan(Math.PI / 3)), LSPAN = 11;
   // угол призмы i при положении границы x (в призмах): левее границы — повёрнута на rot, правее — стоит; переход плавный на LSPAN призм
-  function lmSet(ls, x, rot) { for (var i = 0; i < ls.length; i++) { var q = K.clamp((x + LSPAN / 2 - (i + 0.5)) / LSPAN, 0, 1), a = rot * q * q * (3 - 2 * q);
+  // покачивание: бегущая волна ±amp градусов; левее границы x призма доворачивается на rot, покачивание затухает
+  function lmSet(ls, x, rot, t, amp) { for (var i = 0; i < ls.length; i++) { var q = K.clamp((x + LSPAN / 2 - (i + 0.5)) / LSPAN, 0, 1), sq = q * q * (3 - 2 * q),
+      a = amp * Math.sin(t / 2600 * 2 * Math.PI - i * 0.24) * (1 - sq) + rot * sq;
       ls[i].l.style.transform = 'translateZ(' + (-LR).toFixed(3) + 'rem) rotateY(' + a.toFixed(2) + 'deg)';
       for (var k = 0; k < 2; k++) { var th = k * 120 + a, sn = Math.sin(th * Math.PI / 180); ls[i].s[k].style.opacity = th > 0 && th < 180 ? (0.42 * sn).toFixed(3) : '0'; } } }
   function build() {
@@ -466,11 +477,12 @@ html.is-still{transition:none!important}
       var ls = [].map.call(ov.querySelectorAll('.lm-l'), function (l) { return { l: l, s: l.querySelectorAll('s') }; }), n = ov.querySelector('.lm-n');
       var A = 0.5 - LSPAN / 2, B = LN - 0.5 + LSPAN / 2;   // на краях хода хотя бы одна призма в движении — экран не стоит
       // загрузка: граница идёт вправо (тёмное → светлое) и обратно (светлое → тёмное) — туда-сюда, без остановок
-      tween(3000, function (k) { n.textContent = pad(k) + '%'; lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * 2 * Math.PI)), -120); }, function () {
+      // загрузка: ламели стоят на тёмной грани и слегка покачиваются бегущей волной; размах нарастает за первые 0,6 с
+      tween(3000, function (k) { var t = k * 3000; n.textContent = pad(k) + '%'; lmSet(ls, -LSPAN, 0, t, 12 * Math.min(1, t / 600)); }, function () {
         n.style.opacity = 0;
         setTimeout(bgOff, 200); setTimeout(function () { done(); }, 450);                       // сцена появляется, пока ламели доворачиваются
         // финал: ламели той же волной слева направо доворачиваются на пустую грань — сквозь неё открывается сцена
-        tween(1500, function (k) { lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * Math.PI)), 120); }, function () { ov.remove(); ov = null; });
+        tween(1500, function (k) { lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * Math.PI)), 120, 3000 + k * 1500, 12); }, function () { ov.remove(); ov = null; });
       });
     },
     '3': function (done) {
