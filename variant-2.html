@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карус · первый экран · вариант 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* Вариант 23 — правки Юли к v22 (27.11): два варианта для пересылки (?var=1 / ?var=2).
+   Вариант 1 — ламели: шапка на белой подложке; прелоадер — ламели во весь экран, как на щите при наведении:
+     граница поворота ходит туда-сюда (тёмная грань с логотипом ↔ светлая с волнами), в конце ламели доворачиваются
+     на пустую грань и открывают сцену.
+   Вариант 2 — волны: под логотипом тонкая строка загрузки и маленькие цифры, логотип не масштабируется вместе с узором.
+   Внизу слева подпись убрана, справа остаётся Scroll.
+   Параметры: ?var=1|2 · ?p=0..1 · ?f=hover · ?still=1 */
+@property --fg{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --fg-soft{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --hair{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --b1{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --b1t{syntax:'<color>';inherits:true;initial-value:#35237F}
+@property --b1h{syntax:'<color>';inherits:true;initial-value:#EDEBF3}
+@property --b1a{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --hfg{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --htn{syntax:'<number>';inherits:true;initial-value:1}
+.pin22{position:relative;height:248rem}
+.s22{position:sticky;top:0;--n:1;--p:0;background:#33457F;color:var(--fg);--soft:cubic-bezier(.45,0,.2,1);
+  --fg:#fff;--fg-soft:rgba(255,255,255,.82);--hair:rgba(255,255,255,.4);--b1:#fff;--b1t:#35237F;--b1h:#EDEBF3;--b1a:rgba(53,35,127,.1);
+  transition:--fg 1s var(--soft),--fg-soft 1s var(--soft),--hair 1s var(--soft),--b1 1s var(--soft),--b1t 1s var(--soft)}
+.s22.is-day{--fg:#281966;--fg-soft:rgba(40,25,102,.74);--hair:rgba(40,25,102,.3);--b1:#35237F;--b1t:#fff;--b1h:#281966;--b1a:rgba(255,255,255,.16)}
+html{--hfg:#fff;--htn:1;transition:--hfg 1s cubic-bezier(.45,0,.2,1),--htn 1s cubic-bezier(.45,0,.2,1)}
+html.is-day22{--hfg:#281966;--htn:0}
+html.is-still{transition:none!important}
+
+/* небо: чистый градиент + лента облаков (облака вырезаны из фото, prep18.py) */
+.s22-skyw{position:absolute;inset:0;will-change:transform;transform:translate3d(0,calc(var(--p) * 2rem),0)}
+.s22-sky{position:absolute;left:-4rem;top:-3rem;width:200rem;height:112.5rem;transform:translate3d(calc(var(--mx,0) * -1.2rem),calc(var(--my,0) * -.6rem),0)}
+.s22-sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s22-sky .n{opacity:var(--n);will-change:opacity}
+.s22-cl{position:absolute;left:-4rem;top:-3rem;width:200rem;height:112.5rem;overflow:hidden;pointer-events:none;
+  transform:translate3d(calc(var(--mx,0) * -2.2rem),calc(var(--my,0) * -1rem),0)}
+.s22-cl i{position:absolute;left:0;top:0;width:400rem;height:100%;background:url(v18_oblaka_den.png) repeat-x 0 0/200rem 100%;
+  will-change:transform;animation:ribbon22 34s linear infinite}
+.s22-cl i.d{opacity:calc(1 - var(--n))}
+.s22-cl i.n{background-image:url(v18_oblaka_noch.png);opacity:var(--n)}
+@keyframes ribbon22{to{transform:translate3d(-200rem,0,0)}}
+.cl-n .s22-cl i.d,.cl-d .s22-cl i.n{visibility:hidden}
+.s22-shade{position:absolute;inset:0;pointer-events:none;will-change:opacity;opacity:calc(var(--n) * .9);background:radial-gradient(70rem 50rem at 10% 90%,rgba(32,26,86,.42),rgba(32,26,86,0))}
+
+/* щит поворачивается вокруг опоры. Обёртка — прокрутка: −24° (к заголовку) → 0° (прямо на нас).
+   При загрузке одновременно: слой .s22-rise выезжает снизу, слой .s22-board разворачивается с +24° (в сумме прямо на нас) до 0 (к заголовку) */
+.s22-bw{position:absolute;inset:0;pointer-events:none;transform-origin:133rem 108rem;will-change:transform;
+  transform:perspective(200rem) rotateY(calc(-24deg + var(--pe,0) * 24deg + var(--mx,0) * 1.6deg)) scale(calc(1 + var(--pe,0) * .05))}
+.s22-rise{position:absolute;left:81rem;top:28rem;width:104rem;height:83.92rem;transform:translate3d(0,90rem,0);opacity:0;will-change:transform,opacity;
+  transition:transform 2.6s cubic-bezier(.22,1,.36,1) .2s,opacity 1.1s cubic-bezier(.4,0,.2,1) .2s}
+.is-ready .s22-rise{transform:translate3d(0,0,0);opacity:1}
+.s22-board{position:absolute;inset:0;transform-origin:50% 100%;transform:perspective(200rem) rotateY(24deg);will-change:transform;
+  transition:transform 2.9s cubic-bezier(.45,0,.2,1) .2s}
+.is-ready .s22-board{transform:perspective(200rem) rotateY(0deg)}
+.pre-led .s22-rise{transition:none!important;transform:none!important;opacity:0!important}
+.pre-led.pre-led-on .s22-rise{opacity:1!important;transition:opacity .45s ease!important}
+.s22-board > img{position:absolute;inset:0;width:100%;height:100%}
+.s22-board > img.n{opacity:var(--n);will-change:opacity}
+.s22-scr,.s22-glow{position:absolute;left:0;top:0;width:120rem;height:52rem;transform-origin:0 0}
+.s22-scr{overflow:hidden}
+.s22-glow{pointer-events:none;opacity:var(--n);will-change:opacity}
+.s22-glow::before{content:"";position:absolute;inset:-3rem;border-radius:4rem;background:#5B52D6;filter:blur(8rem);opacity:.5}
+.s22-scr::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;will-change:opacity;background:linear-gradient(100deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%);opacity:calc(1 - var(--n))}
+
+/* экран: реклама А — родной LED; Б — открывается ламелями при наведении */
+.led{position:absolute;left:0;top:0;width:120rem;height:52rem;background:radial-gradient(120% 140% at 30% 40%,#2B2AA8,#1C1A7A 60%,#15125F);color:#fff;overflow:hidden}
+.led::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 .12rem,transparent .12rem .5rem),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 .12rem,transparent .12rem .5rem);mix-blend-mode:multiply}
+.led img{position:absolute;left:10rem;top:17.2rem;width:40rem;height:17.7rem}
+.led span{position:absolute;right:11rem;top:21.5rem;font-size:9rem;line-height:1;font-weight:500;letter-spacing:-.01em}
+.ad{position:absolute;left:0;top:0;width:120rem;height:52rem;overflow:hidden}
+.ad-eye{background:#35237F;color:#fff}
+.ae-w{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 40%;opacity:.95}
+.ae-logo{position:absolute;left:6rem;top:5.6rem;width:20rem;height:8.85rem}
+.ae-t{position:absolute;left:5.6rem;top:19rem;font-size:8.4rem;line-height:7.8rem;font-weight:800;letter-spacing:-.03em;text-transform:uppercase}
+.ae-s{position:absolute;left:6rem;bottom:4.4rem;font-size:3rem;line-height:1;font-weight:500}
+.ae-por{position:absolute;right:0;top:0;width:42.15rem;height:52rem;-webkit-mask:linear-gradient(90deg,transparent,#000 28%);mask:linear-gradient(90deg,transparent,#000 28%)}
+.ae-por > img{position:absolute;inset:0;width:100%;height:100%}
+.ae-ec{position:absolute;inset:0;clip-path:polygon(50.3% 40.8%,54.6% 43.8%,92.3% 43.8%,92.3% 41.2%,82.3% 34.8%,67.2% 32%,61% 32.2%,57.6% 33.6%,51.6% 39.3%)}
+.ae-iris{position:absolute;left:22.52rem;top:14.62rem;width:8.83rem;height:8.83rem;will-change:transform}
+.ad-b{background:#F7F6F9 url(volny_den.png) 64% 30%/168rem auto no-repeat;color:#35237F}
+.ad-b::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 .12rem,transparent .12rem .5rem),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 .12rem,transparent .12rem .5rem)}
+.ad__lock{position:absolute;left:6rem;top:4.8rem;display:flex;align-items:center;gap:2.4rem;font-size:3.6rem;line-height:1;font-weight:600;letter-spacing:-.02em}
+.ad__lock img{width:15.6rem;height:6.9rem}
+.ad__lock i{width:.2rem;height:4.8rem;background:currentColor;opacity:.5}
+.ad__big{position:absolute;left:5.6rem;top:15.4rem;font-size:11.4rem;line-height:10.6rem;font-weight:800;letter-spacing:-.025em;text-transform:uppercase}
+.ad__foot{position:absolute;left:6rem;right:6rem;bottom:4.4rem;display:flex;justify-content:space-between;align-items:baseline;font-size:3.6rem;line-height:1;font-weight:500;letter-spacing:-.01em}
+.lams{position:absolute;inset:0;perspective:260rem;visibility:hidden}
+.lam{position:absolute;top:0;height:52rem;transform-style:preserve-3d}
+.lam > i{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;backface-visibility:hidden}
+.lam > i::before{content:"";position:absolute;inset:0;z-index:2;box-shadow:inset .1rem 0 0 rgba(12,8,44,.16),inset -.1rem 0 0 rgba(255,255,255,.1)}
+.lam > i::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,0) 26%,rgba(255,255,255,0) 74%,rgba(255,255,255,.2));opacity:var(--sh,0)}
+.cur.is-ring{width:6.4rem;height:6.4rem;margin:-3.2rem 0 0 -3.2rem;background:rgba(255,255,255,.16)!important;box-shadow:inset 0 0 0 .15rem #fff}
+.cur.is-ring::after{content:"";width:.8rem;height:.8rem;border-radius:50%;background:#fff}
+
+/* текст: компактнее — 60/68, подзаголовок 20/30 */
+.s22-copy{position:absolute;left:8rem;top:28rem;width:84rem;will-change:transform;transform:translate3d(0,calc(var(--p) * -3rem),0)}
+.s22-h{font-size:6rem;line-height:6.8rem;font-weight:500;letter-spacing:-.04em}
+.s22-h .rv{margin-left:-.3em;padding-left:.3em}
+.s22-h .rv > span{white-space:nowrap}
+.s22-h b{position:relative;font-weight:600;isolation:isolate;margin:0 .16em}
+.s22-h b:first-child{margin-left:.2em}
+[data-h="2"] .s22-h b::before{content:"";position:absolute;inset:.16em -.2em .04em -.2em;border:.15rem solid currentColor;border-radius:99rem;opacity:.85;
+  clip-path:inset(0 100% 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.35,1);transition-delay:var(--u,2000ms)}
+.is-ready [data-h="2"] .s22-h b::before{clip-path:inset(0 0 0 0)}
+[data-h="3"] .s22-h b{color:var(--b1t)}
+[data-h="3"] .s22-h b::before{content:"";position:absolute;z-index:-1;inset:.16em -.2em .04em -.2em;border-radius:1.4rem;background:var(--b1);
+  transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.65,0,.35,1);transition-delay:var(--u,2000ms)}
+.is-ready [data-h="3"] .s22-h b::before{transform:none}
+.s22 .sub{font-size:2rem;line-height:3rem}
+.s22-sub{margin-top:2.8rem;width:48rem}
+
+/* кнопки как на akaru.fr: капсула с точкой справа; наведение — заливка поднимается снизу, точка вырастает в круг,
+   в неё въезжает стрелка, цвета меняются местами; уход — заливка уходит вверх, точка сжимается */
+.s22 .cta{margin-top:3.6rem;gap:1.2rem}
+.ak{position:relative;display:inline-flex;align-items:center;gap:1.4rem;height:5.6rem;padding:0 .8rem 0 2.8rem;border-radius:10rem;overflow:hidden;isolation:isolate;
+  font-size:1.6rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+.ak--fill{--ak-c:var(--b1t);--ak-a:var(--b1);background:var(--b1)}
+.ak--line{--ak-c:var(--fg);--ak-a:var(--b1t)}
+.ak--line::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--ak-c);opacity:.7;z-index:2;pointer-events:none}
+.ak::after{content:"";position:absolute;inset:0;z-index:0;background:var(--ak-c);transform:scaleY(0);transform-origin:50% 0;transition:transform .55s cubic-bezier(.77,0,.175,1)}
+.ak:hover::after{transform:scaleY(1);transform-origin:50% 100%;transition:transform .55s cubic-bezier(.165,.84,.44,1)}
+.ak-l{position:relative;z-index:1;color:var(--ak-c);transition:color .35s cubic-bezier(.165,.84,.44,1) .15s}
+.ak:hover .ak-l{color:var(--ak-a);transition-delay:0s}
+.ak-d{position:relative;z-index:1;width:4rem;height:4rem;display:flex;align-items:center;justify-content:center;flex:none}
+.ak-d i{position:absolute;inset:0;border-radius:50%;background:var(--ak-c);transform:scale(.2);
+  transition:transform .5s cubic-bezier(.165,.84,.44,1),background-color .3s cubic-bezier(.165,.84,.44,1) .15s}
+.ak:hover .ak-d i{transform:scale(1);background:var(--ak-a);transition-delay:0s,0s}
+.ak-a{position:relative;width:1.2rem;height:1.2rem;overflow:hidden;color:var(--ak-c)}
+.ak-a svg{position:absolute;inset:0;width:100%;height:100%;transform:translate(-120%,120%);transition:transform .5s cubic-bezier(.165,.84,.44,1)}
+.ak:hover .ak-a svg{transform:none;transition-delay:.08s}
+
+/* низ: линия, подпись слева, Scroll со стрелкой справа */
+.s22-foot{position:absolute;left:8rem;right:8rem;bottom:3.6rem;color:var(--fg)}
+.s22-foot .hl{background:linear-gradient(90deg,var(--hair),var(--hair) 55%,transparent);opacity:.5}
+.s22-row{display:flex;align-items:center;justify-content:flex-end;padding-top:1.6rem}
+.s22-row .meta{color:var(--fg-soft)}
+.s22-down{display:flex;align-items:center;gap:1.2rem;color:var(--fg);cursor:pointer}
+.s22-down .meta{color:var(--fg)}
+.s22-down i{position:relative;width:3.6rem;height:3.6rem;border-radius:50%;border:1px solid var(--hair);overflow:hidden;transition:border-color .5s}
+.s22-down i::before,.s22-down i::after{content:"";position:absolute;left:50%;top:50%;width:1.2rem;height:1.2rem;margin:-.6rem 0 0 -.6rem;background:var(--fg);
+  -webkit-mask:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M6 .5v10.5M1.8 6.8 6 11l4.2-4.2' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+  mask:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M6 .5v10.5M1.8 6.8 6 11l4.2-4.2' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+  animation:fall22 2.6s cubic-bezier(.65,0,.35,1) infinite}
+.s22-down i::after{animation-delay:-1.3s}
+@keyframes fall22{0%{transform:translateY(-180%)}45%,55%{transform:translateY(0)}100%{transform:translateY(180%)}}
+.s22-down:hover i{border-color:var(--fg)}
+
+/* ---------- прелоадеры ---------- */
+.pre{position:fixed;inset:0;z-index:70;pointer-events:none;color:#fff;transition:opacity .45s var(--ease)}
+.pre-bg{position:absolute;inset:-3rem;background:#33457F url(v21_pre_blur.jpg) center/cover;will-change:opacity;transition:opacity 1.5s cubic-bezier(.45,0,.2,1)}
+.pre-bg.off{opacity:0}
+.pre-n{font-size:1.4rem;line-height:1;font-weight:600;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+/* 1 — LED-экран: панель загорается строками, потом прилетает на экран щита */
+.pl{position:absolute;left:48rem;top:31rem;width:96rem;height:41.6rem;transform-origin:0 0;overflow:hidden;border-radius:.4rem;
+  background:#0C0A2E;will-change:transform}
+.pl .led{transform:scale(.8);transform-origin:0 0}
+.pl .led img,.pl .led span{opacity:0;will-change:opacity}
+.pl-cov{position:absolute;inset:0;background:#0C0A2E;will-change:transform}
+.pl-scan{position:absolute;left:0;right:0;top:-.3rem;height:.6rem;background:linear-gradient(90deg,rgba(150,160,255,0),rgba(190,195,255,.9),rgba(150,160,255,0));will-change:transform}
+.pl-n{position:absolute;right:3.2rem;bottom:2.8rem;font-size:1.6rem;font-weight:600;letter-spacing:.14em;font-variant-numeric:tabular-nums;transition:opacity .3s}
+.pl-l{position:absolute;left:3.2rem;bottom:2.8rem;font-size:1.2rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.6;transition:opacity .3s}
+/* 2 — ламели во весь экран, как на щите при наведении: трёхгранные призмы, граница поворота ходит туда-сюда.
+   Грань 0 — тёмная с белым логотипом, грань 120° — светлая с волнами и фирменным логотипом, грань 240° — пустая (сквозь неё сцена) */
+.lm{position:absolute;inset:0;perspective:320rem;overflow:hidden}
+.lm-l{position:absolute;top:0;height:100vh;transform-style:preserve-3d;will-change:transform}
+.lm-l > i{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lm-l > i::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  box-shadow:inset .1rem 0 0 rgba(12,8,44,.14),inset -.1rem 0 0 rgba(255,255,255,.08)}
+.lm-l > i > s{position:absolute;inset:0;z-index:3;background:#0C0830;opacity:0;pointer-events:none}
+.lm-a,.lm-b{position:absolute;top:0;width:192rem;height:100vh}
+.lm-a{background:#281966}
+.lm-b{background:#F4F3F8 url(volny_den.png) 58% 42%/220rem auto no-repeat}
+.lm-a img,.lm-b img{position:absolute;left:73rem;top:calc(50vh - 10.2rem);width:46rem;height:20.35rem}
+.lm-n{position:absolute;left:8rem;bottom:4rem;z-index:2;color:#fff;mix-blend-mode:difference;transition:opacity .4s}
+/* 3 — волны: фирменный узор заливает экран снизу, на 100 уходит вверх */
+.wv{position:absolute;inset:0;overflow:hidden;transform-origin:50% 50%;will-change:transform,opacity}
+.wv canvas{position:absolute;inset:0;width:100%;height:100%}
+.wv-c{position:absolute;left:73rem;top:calc(50% - 10.2rem);width:46rem;will-change:transform,opacity}
+.wv-c img{display:block;width:46rem;height:20.35rem}
+.wv-bar{position:relative;margin-top:4.4rem;height:.2rem;border-radius:.2rem;background:rgba(255,255,255,.2);overflow:hidden}
+.wv-bar i{position:absolute;inset:0;background:#fff;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.wv-n{display:block;margin-top:1.4rem;text-align:center;font-size:1.3rem;line-height:1;font-weight:600;letter-spacing:.16em;font-variant-numeric:tabular-nums;opacity:.8}
+.wv-l{position:absolute;right:8rem;bottom:4.6rem;font-size:1.2rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+
+/* шапка */
+.h22{gap:0;justify-content:space-between}
+.h22:not(.is-solid){--hdr-fg:var(--hfg);--hdr-logo:var(--htn)}
+.h22 .hdr__logo{width:11.3rem;height:5rem}
+.h22-nav{position:absolute;left:0;right:0;top:2.4rem;margin:0 auto;width:max-content;height:4.8rem;padding:.4rem;display:flex;align-items:center;gap:.2rem;
+  border-radius:2.4rem;background:rgba(255,255,255,calc(.1 + (1 - var(--htn)) * .22));-webkit-backdrop-filter:blur(1.2rem);backdrop-filter:blur(1.2rem);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:var(--hfg);font-size:1.4rem;font-weight:500;letter-spacing:-.01em}
+.h22-nav a{display:flex;align-items:center;height:4rem;padding:0 1.6rem;border-radius:2rem;white-space:nowrap;transition:background-color .6s cubic-bezier(.19,1,.22,1)}
+.h22-nav a:hover{background:rgba(255,255,255,.16)}
+.h22-nav .h22-prog{gap:.9rem;padding:0 2rem 0 1.8rem;margin-right:.6rem;background:var(--brand);color:#fff;font-weight:600}
+.h22-nav .h22-prog:hover{background:var(--dark)}
+.h22-prog i{width:.7rem;height:.7rem;border-radius:50%;background:#fff;animation:ping 2.4s infinite}
+.h22-right{display:flex;align-items:center;gap:1rem;font-size:1.5rem;font-weight:500}
+.h22-tel{margin-right:1.8rem;white-space:nowrap}
+.h22-call{display:inline-flex;align-items:center;height:4.8rem;padding:0 2.4rem;border-radius:2.4rem;font-weight:600;transition:background-color .6s cubic-bezier(.19,1,.22,1);
+  background:rgba(255,255,255,calc(.1 + (1 - var(--htn)) * .22));-webkit-backdrop-filter:blur(1.2rem);backdrop-filter:blur(1.2rem);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:var(--hfg)}
+.h22-call:hover{background:rgba(255,255,255,.28)}
+/* контурная шапка — вариант 1 */
+[data-hd="line"] .h22-nav,[data-hd="line"] .h22-call{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hfg) 45%,transparent);color:var(--hfg)}
+[data-hd="line"] .h22-nav a:hover,[data-hd="line"] .h22-call:hover{background:color-mix(in srgb,var(--hfg) 12%,transparent)}
+/* белая капсула, как в v19 — ?hd=w */
+[data-hd="w"] .h22-nav{background:rgba(255,255,255,.92);color:#281966;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 .6rem 2.4rem rgba(40,25,102,.08)}
+[data-hd="w"] .h22-nav a:hover{background:#F2F1F7}
+[data-hd="w"] .h22-call{background:#fff;color:var(--brand);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.demo a[href^="v"]:not(.on){display:none}
+.demo{display:none!important}
+</style>
+</head>
+<body>
+<header class="hdr h22" data-solid-at="2.1" style="--d-hdr:1500ms">
+  <a class="hdr__logo" href="#" style="--i:0" aria-label="Карус"><img class="b" src="logo_brand.png" alt=""><img class="w" src="logo_white.png" alt=""></a>
+  <nav class="h22-nav" style="--i:1"><a class="h22-prog" href="#"><i></i>Адресная программа</a><a href="#">Конструкции</a><a href="#">Услуги</a><a href="#">Акции</a><a href="#">О компании</a><a href="#">Блог</a><a href="#">Контакты</a></nav>
+  <div class="h22-right" style="--i:2">
+    <a class="h22-tel" href="tel:+73517318888">+7 (351) 731-88-88</a>
+    <a class="h22-call" href="#">Заказать звонок</a>
+  </div>
+</header>
+
+<div class="pin22" data-pin>
+<main class="hero s22">
+  <div class="s22-skyw">
+    <div class="s22-sky"><img class="d" src="v18_nebo_den.jpg" alt=""><img class="n" src="v18_nebo_noch.jpg" alt=""></div>
+    <div class="s22-cl"><i class="d"></i><i class="n"></i></div>
+  </div>
+  <div class="s22-shade"></div>
+
+  <div class="s22-bw">
+    <div class="s22-rise"><div class="s22-board" data-board>
+      <div class="s22-glow" data-glow></div>
+      <img class="d" src="v19_karus_den.png" alt="Цифровой щит Карус">
+      <img class="n" src="v19_karus_noch.png" alt="">
+      <div class="s22-scr" data-scr>
+        <div class="led" data-face="a" data-var="2"><img src="logo_white.png" alt="Карус"><span>karus.ru</span></div>
+        <div class="ad ad-eye" data-face="a" data-var="1"><img class="ae-w" src="volny_noch.png" alt=""><img class="ae-logo" src="logo_white.png" alt="Карус">
+          <span class="ae-t">Наружная<br>реклама</span><span class="ae-s">731-88-88 · karus.ru</span>
+          <div class="ae-por"><img src="portrait_noiris.png" alt=""><div class="ae-ec"><img class="ae-iris" src="iris.png" alt=""></div></div></div>
+        <div class="ad ad-b" data-face="b" hidden>
+          <div class="ad__lock"><img src="logo_brand.png" alt="Карус"><i></i><span>30 лет</span></div>
+          <div class="ad__big">Наружная<br>реклама</div>
+          <div class="ad__foot"><span>731-88-88</span><span>karus.ru</span></div>
+        </div>
+        <div class="lams" data-lams></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="s22-copy">
+    <h1 class="s22-h">
+      <span class="rv" style="--d:1300ms"><span><b style="--u:2000ms">30&nbsp;лет</b> наружной</span></span>
+      <span class="rv" style="--d:1300ms;--i:1"><span>рекламы <b style="--u:2250ms">в&nbsp;Челябинске</b></span></span>
+      <span class="rv" style="--d:1300ms;--i:2"><span>и&nbsp;области</span></span>
+    </h1>
+    <p class="sub s22-sub rv" style="--d:1300ms;--i:3"><span>800+ конструкций в&nbsp;6&nbsp;городах&nbsp;— подберём места под&nbsp;вашу задачу</span></p>
+    <div class="cta fade" style="--d:1300ms;--i:5">
+      <a class="ak ak--fill" href="#"><span class="ak-l">Подобрать места</span><span class="ak-d"><i></i><span class="ak-a"><svg viewBox="0 0 12 12" fill="none"><path d="M1 11 11 1M3.5 1H11v7.5" stroke="currentColor" stroke-width="1.5"/></svg></span></span></a>
+      <a class="ak ak--line" href="#"><span class="ak-l">Получить предложение</span><span class="ak-d"><i></i><span class="ak-a"><svg viewBox="0 0 12 12" fill="none"><path d="M1 11 11 1M3.5 1H11v7.5" stroke="currentColor" stroke-width="1.5"/></svg></span></span></a>
+    </div>
+  </div>
+
+  <div class="s22-foot">
+    <span class="hl" style="--d:2000ms"></span>
+    <div class="s22-row">
+      <a class="s22-down fade" style="--d:2200ms;--i:1" data-down aria-label="Прокрутить вниз"><span class="meta">Scroll</span><i></i></a>
+    </div>
+  </div>
+</main>
+</div>
+<section class="next" data-kit-next></section>
+<script src="kit.js"></script>
+<script>
+(function () {
+  var K = Kit, P = K.P, html = document.documentElement;
+  var hero = document.querySelector('.s22'), pin = document.querySelector('[data-pin]');
+  var board = document.querySelector('[data-board]'), scr = document.querySelector('[data-scr]'), glow = document.querySelector('[data-glow]');
+  var VAR = '2';
+  scr.querySelectorAll('[data-var]').forEach(function (e) { if (e.dataset.var !== VAR) e.remove(); });
+  var faceA = scr.querySelector('[data-face="a"]'), faceB = scr.querySelector('[data-face="b"]'), box = scr.querySelector('[data-lams]');
+  var PRE = VAR === '1' ? '2' : '3';
+  hero.dataset.h = VAR === '1' ? '2' : '3';
+  html.dataset.hd = VAR === '1' ? 'w' : 'glass';
+  var iris = scr.querySelector('.ae-iris'), ex = 0, ey = 0, peV = pS, peDone = -1, mxDone = -9;
+  var E = { skyN: hero.querySelector('.s22-sky .n'), clD: hero.querySelector('.s22-cl i.d'), clN: hero.querySelector('.s22-cl i.n'), shade: hero.querySelector('.s22-shade'),
+    imgN: board.querySelector(':scope > img.n'), glow: glow, skyw: hero.querySelector('.s22-skyw'), copy: hero.querySelector('.s22-copy'), bw: hero.querySelector('.s22-bw') };
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  /* ---- переход ночь → день по прокрутке ---- */
+  var pFix = P.has('p') ? K.clamp(parseFloat(P.get('p')) || 0, 0, 1) : null;
+  var pT = pFix === null ? 0 : pFix, pS = pT, lastT = pT > 0.5 ? 'day' : 'night', pDone = -1;
+  html.dataset.time = lastT;
+  function dist() { return pin.offsetHeight - hero.offsetHeight; }
+  function readScroll() { if (pFix === null) pT = K.clamp(scrollY / dist(), 0, 1); }
+  addEventListener('scroll', readScroll, { passive: true });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-settime]');
+    if (b) { pFix = null; scrollTo({ top: b.dataset.settime === 'day' ? dist() : 0, behavior: 'smooth' }); }
+    if (e.target.closest && e.target.closest('[data-down]')) scrollTo({ top: pin.offsetHeight, behavior: 'smooth' });
+  });
+  var BG = [[157, 179, 204], [51, 69, 127]];
+  function bg(t) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(BG[0][i] + (BG[1][i] - BG[0][i]) * t); }).join(',') + ')'; }
+  function sstep(a, b, x) { var t = K.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+
+  /* ---- экран щита по четырём углам ---- */
+  var Q = [[76, 170], [2024, 6], [2052, 872], [20, 952]], BW = 2149;
+  function solve(A, b) {
+    var n = 8, i, r, c; for (i = 0; i < n; i++) { var m = i; for (r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+      var t = A[i]; A[i] = A[m]; A[m] = t; t = b[i]; b[i] = b[m]; b[m] = t;
+      for (r = i + 1; r < n; r++) { var f = A[r][i] / A[i][i]; for (c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+    var x = []; for (i = n - 1; i >= 0; i--) { var s = b[i]; for (c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
+  function hom(S, D) { var A = [], b = [];
+    for (var i = 0; i < 4; i++) { var x = S[i][0], y = S[i][1], X = D[i][0], Y = D[i][1];
+      A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y); }
+    return solve(A, b); }
+  function m3d(H) { return 'matrix3d(' + [H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1].join(',') + ')'; }
+  function grow(q, px) { var cx = 0, cy = 0; q.forEach(function (p) { cx += p[0] / 4; cy += p[1] / 4; });
+    return q.map(function (p) { var dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy); return [p[0] + dx / l * px, p[1] + dy / l * px]; }); }
+  function fit() {
+    var k = board.offsetWidth / BW, w = scr.offsetWidth, h = scr.offsetHeight;
+    var H = hom([[0, 0], [w, 0], [w, h], [0, h]], grow(Q, -6).map(function (p) { return [p[0] * k, p[1] * k]; }));
+    scr.style.transform = m3d(H); glow.style.transform = m3d(H);
+  }
+  fit(); addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  // метки в углах экрана — реальное положение экрана на странице со всеми разворотами
+  var marks = [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (c) { var e = document.createElement('b');
+    e.style.cssText = 'position:absolute;width:1px;height:1px;pointer-events:none;left:' + (c[0] * 100) + '%;top:' + (c[1] * 100) + '%';
+    scr.appendChild(e); return e; });
+  function quad() { return marks.map(function (m) { var r = m.getBoundingClientRect(); return [r.left, r.top]; }); }
+
+  /* ---- ламели на экране по наведению ---- */
+  var N = 24, W = 120 / N, R = W / (2 * Math.tan(Math.PI / 3)), SPAN = 6, lams = [], cur = [], faces = [];
+  for (var i0 = 0; i0 < N; i0++) cur.push(0);
+  function buildLams() {
+    if (lams.length) return;
+    faceB.hidden = false;
+    for (var i = 0; i < N; i++) {
+      var l = document.createElement('div'); l.className = 'lam'; l.style.left = (i * W) + 'rem'; l.style.width = (W + 0.02) + 'rem';
+      var pair = [];
+      [faceA, faceB].forEach(function (src, k) {
+        var f = document.createElement('i'), ad = src.cloneNode(true);
+        ad.removeAttribute('data-face'); ad.style.left = (-i * W) + 'rem';
+        f.style.transform = 'rotateY(' + (k * 120) + 'deg) translateZ(' + R + 'rem)';
+        f.appendChild(ad); l.appendChild(f); pair.push(f);
+      });
+      box.appendChild(l); lams.push(l); faces.push(pair);
+    }
+    faceB.hidden = true;
+  }
+  var wasActive = null, OFF = -SPAN, hxT = OFF, hx = OFF, curEl = null;
+  if (P.get('f') === 'hover') { hxT = hx = 0.56 * N; buildLams(); }
+  addEventListener('pointermove', function (e) {
+    if (P.get('f') === 'hover') return;
+    var w = scr.offsetWidth, h = scr.offsetHeight, G = hom(quad(), [[0, 0], [w, 0], [w, h], [0, h]]);
+    var X = e.clientX, Y = e.clientY, d = G[6] * X + G[7] * Y + 1, u = (G[0] * X + G[1] * Y + G[2]) / d, v = (G[3] * X + G[4] * Y + G[5]) / d;
+    var over = html.classList.contains('is-ready') && u > -w * 0.03 && u < w * 1.03 && v > 0 && v < h;
+    if (over) buildLams();
+    hxT = over ? u / w * N : OFF;
+    curEl = curEl || document.querySelector('.cur'); if (curEl) curEl.classList.toggle('is-ring', over);
+  }, { passive: true });
+  html.addEventListener('mouseleave', function () { hxT = OFF; if (curEl) curEl.classList.remove('is-ring'); });
+
+  /* ---- кадр ---- */
+  K.frames.push(function () {
+    pS += (pT - pS) * (K.still ? 1 : 0.075);
+    if (Math.abs(pT - pS) < 0.0003) pS = pT;
+    var n = 1 - sstep(0.04, 0.96, pS);
+    if (Math.abs(pS - pDone) > 0.0002) { pDone = pS;
+      var ns = n.toFixed(4), ni = (1 - n).toFixed(4);
+      E.skyN.style.opacity = ns; E.clD.style.opacity = ni; E.clN.style.opacity = ns; E.shade.style.opacity = (n * 0.9).toFixed(4);
+      E.imgN.style.opacity = ns; E.glow.style.opacity = ns; scr.style.setProperty('--n', ns);
+      E.skyw.style.transform = 'translate3d(0,' + (pS * 2).toFixed(3) + 'rem,0)'; E.copy.style.transform = 'translate3d(0,' + (-pS * 3).toFixed(3) + 'rem,0)';
+      peV = sstep(0, 1, pS);
+      hero.classList.toggle('cl-n', n > 0.999); hero.classList.toggle('cl-d', n < 0.001);
+      var tt = lastT === 'night' ? (pS > 0.55 ? 'day' : 'night') : (pS < 0.45 ? 'night' : 'day');
+      if (pFix !== null) tt = pFix >= 0.5 ? 'day' : 'night';
+      if (tt !== lastT || !hero.dataset.init) { hero.dataset.init = 1; lastT = tt; var dd = tt === 'day';
+        hero.classList.toggle('is-day', dd); html.classList.toggle('is-day22', dd); K.setTime(tt); }
+    }
+    if (iris && K.pointer.moved) { var ir = iris.getBoundingClientRect(), icx = ir.left + ir.width / 2, icy = ir.top + ir.height / 2;
+      var tx = K.clamp((K.pointer.px - icx) / (innerWidth * 0.32), -1, 1), ty = K.clamp((K.pointer.py - icy) / (innerHeight * 0.4), -1, 1);
+      if (Math.abs(tx - ex) + Math.abs(ty - ey) > 0.002) { ex += (tx - ex) * 0.12; ey += (ty - ey) * 0.12;
+        iris.style.transform = 'translate3d(' + (ex * 0.6).toFixed(3) + 'rem,' + (ey * 0.17).toFixed(3) + 'rem,0)'; } }
+    var mxV = K.pointer.x; if (Math.abs(peV - peDone) > 0.0002 || Math.abs(mxV - mxDone) > 0.0005) { peDone = peV; mxDone = mxV;
+      E.bw.style.transform = 'perspective(200rem) rotateY(' + (-24 + peV * 24 + mxV * 1.6).toFixed(3) + 'deg) scale(' + (1 + peV * 0.05).toFixed(4) + ')'; }
+    hx += (hxT - hx) * (K.still ? 1 : 0.16);
+    var active = false;
+    for (var i = 0; i < N; i++) {
+      var q = K.clamp((hx + SPAN / 2 - (i + 0.5)) / SPAN, 0, 1), tgt = -120 * q * q * (3 - 2 * q);
+      cur[i] = K.still ? tgt : cur[i] + (tgt - cur[i]) * 0.14;
+      if (Math.abs(cur[i]) > 0.25) active = true;
+    }
+    if (active !== wasActive) { wasActive = active; box.style.visibility = active ? 'visible' : 'hidden'; faceA.style.visibility = active ? 'hidden' : 'visible'; }
+    if (!active || !lams.length) return;
+    for (i = 0; i < N; i++) {
+      lams[i].style.transform = 'translateZ(' + (-R) + 'rem) rotateY(' + cur[i].toFixed(2) + 'deg)';
+      for (var k = 0; k < 2; k++) {
+        var th = k * 120 + cur[i], f = faces[i][k], sn = Math.sin(th * Math.PI / 180);
+        f.style.filter = 'brightness(' + (th < 0 ? 1 + 0.1 * -sn : 1 - 0.34 * sn).toFixed(3) + ')';
+        f.style.setProperty('--sh', Math.min(1, Math.abs(sn) * 1.5).toFixed(2));
+      }
+    }
+  });
+
+  /* ---------- прелоадеры: подложка — размытая сцена; в прототипе прогресс по времени (на сайте — по реальной загрузке) ---------- */
+  function tween(dur, f, done) { var t0 = performance.now(); (function s(now) { var k = Math.min(1, (now - t0) / dur); f(k); if (k < 1) requestAnimationFrame(s); else if (done) done(); })(t0); }
+  function io(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function pad(k) { return ('00' + Math.round(k * 100)).slice(-3); }
+  var ov = null, LN = 32, LW = 192 / LN, LR = LW / (2 * Math.tan(Math.PI / 3)), LSPAN = 11;
+  // угол призмы i при положении границы x (в призмах): левее границы — повёрнута на rot, правее — стоит; переход плавный на LSPAN призм
+  function lmSet(ls, x, rot) { for (var i = 0; i < ls.length; i++) { var q = K.clamp((x + LSPAN / 2 - (i + 0.5)) / LSPAN, 0, 1), a = rot * q * q * (3 - 2 * q);
+      ls[i].l.style.transform = 'translateZ(' + (-LR).toFixed(3) + 'rem) rotateY(' + a.toFixed(2) + 'deg)';
+      for (var k = 0; k < 2; k++) { var th = k * 120 + a, sn = Math.sin(th * Math.PI / 180); ls[i].s[k].style.opacity = th > 0 && th < 180 ? (0.42 * sn).toFixed(3) : '0'; } } }
+  function build() {
+    if (ov) ov.remove();
+    ov = document.createElement('div'); ov.className = 'pre pre--' + PRE;
+    if (PRE === '1') ov.innerHTML = '<div class="pl"><div class="led"><img src="logo_white.png" alt=""><span>karus.ru</span></div><i class="pl-cov"></i><i class="pl-scan"></i><b class="pl-l">Наружная реклама</b><b class="pl-n">000</b></div>';
+    if (PRE === '2') {
+      var s = '<div class="lm">';
+      for (var i = 0; i < LN; i++) {
+        s += '<div class="lm-l" style="left:' + (i * LW) + 'rem;width:' + (LW + 0.03) + 'rem;transform:translateZ(' + (-LR) + 'rem)">' +
+          '<i style="transform:rotateY(0deg) translateZ(' + LR + 'rem)"><div class="lm-a" style="left:' + (-i * LW) + 'rem"><img src="logo_white.png" alt=""></div><s></s></i>' +
+          '<i style="transform:rotateY(120deg) translateZ(' + LR + 'rem)"><div class="lm-b" style="left:' + (-i * LW) + 'rem"><img src="logo_brand.png" alt=""></div><s></s></i></div>';
+      }
+      ov.innerHTML = s + '</div><b class="pre-n lm-n">000</b>';
+    }
+    if (PRE === '3') ov.innerHTML = '<div class="wv"><canvas></canvas></div><div class="wv-c"><img src="logo_white.png" alt=""><div class="wv-bar"><i></i></div><b class="wv-n">000%</b></div><b class="wv-l">Наружная реклама · с 1996</b>';
+    ov.insertAdjacentHTML('afterbegin', '<i class="pre-bg"></i>');
+    document.body.appendChild(ov);
+  }
+  if (!K.still) { html.classList.add('is-pre'); build(); if (PRE === '1') html.classList.add('pre-led'); }
+
+  function bgOff() { var b = ov && ov.querySelector('.pre-bg'); if (b) b.classList.add('off'); html.classList.remove('is-pre'); }
+  function finish(done) { bgOff(); done(); }
+  var RUN = {
+    '1': function (done) {
+      html.classList.add('pre-led');
+      var pl = ov.querySelector('.pl'), n = ov.querySelector('.pl-n'), lb = ov.querySelector('.pl-l');
+      var cov = ov.querySelector('.pl-cov'), scan = ov.querySelector('.pl-scan'), lg = ov.querySelectorAll('.pl .led img,.pl .led span'), ph = pl.offsetHeight;
+      tween(2600, function (k) { var e = io(k); n.textContent = pad(e) + '%';
+        cov.style.transform = 'translate3d(0,' + (e * ph).toFixed(1) + 'px,0)'; scan.style.transform = 'translate3d(0,' + (e * ph).toFixed(1) + 'px,0)';
+        var o = Math.max(0, Math.min(1, (e - 0.35) * 3)).toFixed(3); lg.forEach(function (x) { x.style.opacity = o; }); }, function () {
+        scan.style.opacity = 0;
+        var r = pl.getBoundingClientRect(), Wd = r.width, Ht = r.height, S = [[0, 0], [Wd, 0], [Wd, Ht], [0, Ht]], to = quad();
+        n.style.opacity = 0; lb.style.opacity = 0; bgOff();      // подложка гаснет, пока экран летит на место
+        pl.style.left = r.left + 'px'; pl.style.top = r.top + 'px';
+        tween(1300, function (k) { var e = io(k);
+          pl.style.transform = m3d(hom(S, S.map(function (p, i) { return [p[0] + (to[i][0] - r.left - p[0]) * e, p[1] + (to[i][1] - r.top - p[1]) * e]; })));
+        }, function () {
+          html.classList.add('pre-led-on'); ov.style.opacity = 0;                        // под экраном проявляется щит, панель гаснет
+          setTimeout(function () { html.classList.remove('pre-led', 'pre-led-on'); finish(done); setTimeout(function () { ov.remove(); ov = null; }, 500); }, 450);
+        });
+      });
+    },
+    '2': function (done) {
+      var ls = [].map.call(ov.querySelectorAll('.lm-l'), function (l) { return { l: l, s: l.querySelectorAll('s') }; }), n = ov.querySelector('.lm-n');
+      var A = 0.5 - LSPAN / 2, B = LN - 0.5 + LSPAN / 2;   // на краях хода хотя бы одна призма в движении — экран не стоит
+      // загрузка: граница идёт вправо (тёмное → светлое) и обратно (светлое → тёмное) — туда-сюда, без остановок
+      tween(3000, function (k) { n.textContent = pad(k) + '%'; lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * 2 * Math.PI)), -120); }, function () {
+        n.style.opacity = 0;
+        setTimeout(bgOff, 200); setTimeout(function () { done(); }, 450);                       // сцена появляется, пока ламели доворачиваются
+        // финал: ламели той же волной слева направо доворачиваются на пустую грань — сквозь неё открывается сцена
+        tween(1500, function (k) { lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * Math.PI)), 120); }, function () { ov.remove(); ov = null; });
+      });
+    },
+    '3': function (done) {
+      var wv = ov.querySelector('.wv'), n = ov.querySelector('.wv-n'), lb = ov.querySelector('.wv-l'), wc = ov.querySelector('.wv-c'), bar = ov.querySelector('.wv-bar i');
+      var api = K.waves(wv.querySelector('canvas'), { a: '#281966', b: '#35237F', scale: 0.8, bands: 2.4, gain: 0.34, speed: 1.6, mouse: 0.12, dpr: 0.5 });
+      // по ходу загрузки узор надвигается на нас (transform) и мягчеет (внутри шейдера); в конце — наезд, растворение
+      // скорость наезда постоянная: 0,1 масштаба в секунду и при загрузке, и при растворении
+      tween(2800, function (k) { n.textContent = pad(k) + '%'; bar.style.transform = 'scaleX(' + k.toFixed(4) + ')'; wv.style.transform = 'scale(' + (1 + k * 0.28).toFixed(4) + ')'; api.softV = k * 0.14; }, function () {
+        wv.style.transition = 'transform 1.5s linear,opacity 1.4s cubic-bezier(.4,0,.6,1) .1s';
+        void wv.offsetWidth; wv.style.transform = 'scale(1.43)'; wv.style.opacity = '0';
+        tween(1500, function (k) { api.softV = 0.14 + k * 0.8; });
+        wc.style.transition = 'opacity .7s cubic-bezier(.4,0,.6,1),transform 1.5s linear'; wc.style.opacity = 0; wc.style.transform = 'scale(1.06)';
+        lb.style.transition = 'opacity .5s'; lb.style.opacity = 0;
+        setTimeout(bgOff, 300); setTimeout(function () { done(); }, 450);
+        setTimeout(function () { var j = K.frames.indexOf(api.draw); if (j >= 0) K.frames.splice(j, 1); ov.remove(); ov = null; }, 1900);
+      });
+    }
+  };
+  K.intro = function (done) { if (!ov) { html.classList.add('is-pre'); build(); } RUN[PRE](done); };
+
+  document.addEventListener('kit:reset', function () { html.classList.remove('led-turn'); if (pFix === null) { pT = pS = 0; } });
+  document.addEventListener('DOMContentLoaded', function () {
+    scrollTo(0, 0);
+    var ex = document.querySelector('[data-demo-extra]'); if (!ex) return;
+    function link(label, set, on) { var u = new URLSearchParams(location.search); Object.keys(set).forEach(function (k) { if (set[k] === null) u.delete(k); else u.set(k, set[k]); });
+      return '<a href="?' + u.toString() + '"' + (on ? ' class="on"' : '') + '>' + label + '</a>'; }
+    var h = hero.dataset.h;
+    ex.innerHTML = link('Вариант 1 · ламели', { var: null }, VAR === '1') + link('Вариант 2 · волны', { var: '2' }, VAR === '2');
+  });
+})();
+</script>
+</body>
+</html>
