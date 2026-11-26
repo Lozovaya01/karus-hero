@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="kit.css">
 <style>
-/* Вариант 24 — правка Юли к v23 (27.11): ламели в прелоадере не ходят туда-сюда через весь экран,
+/* Вариант 25 — правки Юли к v24 (27.11): «с 1996» крупнее, текст справа мельче — одной высоты; загрузка в обоих вариантах на ~20 % быстрее.
+   Вариант 24 — правка Юли к v23 (27.11): ламели в прелоадере не ходят туда-сюда через весь экран,
    а слегка покачиваются бегущей волной (±12°), как в v22; финал — тот же доворот на пустую грань.
    Внизу слева снова подпись, в другом стиле: «с 1996» крупно, черта, «Оператор наружной рекламы» в две строки.
    Вариант 23 — правки Юли к v22 (27.11): два варианта для пересылки (?var=1 / ?var=2).
@@ -144,9 +145,9 @@ html.is-still{transition:none!important}
 .s22-row{display:flex;align-items:center;justify-content:space-between;padding-top:1.6rem}
 /* подпись слева — по-новому: крупный год, тонкая черта, две строки обычным регистром (раньше — одна строка капсом) */
 .s22-since{display:flex;align-items:center;gap:1.6rem}
-.s22-since b{display:block;font-size:2.4rem;line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--fg)}
-.s22-since > i{width:1px;height:3.2rem;background:var(--hair)}
-.s22-since .t > span{display:block;font-size:1.3rem;line-height:1.7rem;font-weight:500;color:var(--fg-soft)}
+.s22-since b{display:block;font-size:3.4rem;line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--fg)}
+.s22-since > i{width:1px;height:3rem;background:var(--hair)}
+.s22-since .t > span{display:block;font-size:1.2rem;line-height:1.5rem;font-weight:500;color:var(--fg-soft)}
 .s22-row .meta{color:var(--fg-soft)}
 .s22-down{display:flex;align-items:center;gap:1.2rem;color:var(--fg);cursor:pointer}
 .s22-down .meta{color:var(--fg)}
@@ -478,11 +479,11 @@ html.is-still{transition:none!important}
       var A = 0.5 - LSPAN / 2, B = LN - 0.5 + LSPAN / 2;   // на краях хода хотя бы одна призма в движении — экран не стоит
       // загрузка: граница идёт вправо (тёмное → светлое) и обратно (светлое → тёмное) — туда-сюда, без остановок
       // загрузка: ламели стоят на тёмной грани и слегка покачиваются бегущей волной; размах нарастает за первые 0,6 с
-      tween(3000, function (k) { var t = k * 3000; n.textContent = pad(k) + '%'; lmSet(ls, -LSPAN, 0, t, 12 * Math.min(1, t / 600)); }, function () {
+      tween(2400, function (k) { var t = k * 2400; n.textContent = pad(k) + '%'; lmSet(ls, -LSPAN, 0, t, 12 * Math.min(1, t / 600)); }, function () {
         n.style.opacity = 0;
         setTimeout(bgOff, 200); setTimeout(function () { done(); }, 450);                       // сцена появляется, пока ламели доворачиваются
         // финал: ламели той же волной слева направо доворачиваются на пустую грань — сквозь неё открывается сцена
-        tween(1500, function (k) { lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * Math.PI)), 120, 3000 + k * 1500, 12); }, function () { ov.remove(); ov = null; });
+        tween(1300, function (k) { lmSet(ls, A + (B - A) * (0.5 - 0.5 * Math.cos(k * Math.PI)), 120, 2400 + k * 1300, 12); }, function () { ov.remove(); ov = null; });
       });
     },
     '3': function (done) {
@@ -490,14 +491,14 @@ html.is-still{transition:none!important}
       var api = K.waves(wv.querySelector('canvas'), { a: '#281966', b: '#35237F', scale: 0.8, bands: 2.4, gain: 0.34, speed: 1.6, mouse: 0.12, dpr: 0.5 });
       // по ходу загрузки узор надвигается на нас (transform) и мягчеет (внутри шейдера); в конце — наезд, растворение
       // скорость наезда постоянная: 0,1 масштаба в секунду и при загрузке, и при растворении
-      tween(2800, function (k) { n.textContent = pad(k) + '%'; bar.style.transform = 'scaleX(' + k.toFixed(4) + ')'; wv.style.transform = 'scale(' + (1 + k * 0.28).toFixed(4) + ')'; api.softV = k * 0.14; }, function () {
-        wv.style.transition = 'transform 1.5s linear,opacity 1.4s cubic-bezier(.4,0,.6,1) .1s';
-        void wv.offsetWidth; wv.style.transform = 'scale(1.43)'; wv.style.opacity = '0';
-        tween(1500, function (k) { api.softV = 0.14 + k * 0.8; });
-        wc.style.transition = 'opacity .7s cubic-bezier(.4,0,.6,1),transform 1.5s linear'; wc.style.opacity = 0; wc.style.transform = 'scale(1.06)';
+      tween(2200, function (k) { n.textContent = pad(k) + '%'; bar.style.transform = 'scaleX(' + k.toFixed(4) + ')'; wv.style.transform = 'scale(' + (1 + k * 0.28).toFixed(4) + ')'; api.softV = k * 0.14; }, function () {
+        wv.style.transition = 'transform 1.3s linear,opacity 1.2s cubic-bezier(.4,0,.6,1) .1s';
+        void wv.offsetWidth; wv.style.transform = 'scale(1.44)'; wv.style.opacity = '0';
+        tween(1300, function (k) { api.softV = 0.14 + k * 0.8; });
+        wc.style.transition = 'opacity .6s cubic-bezier(.4,0,.6,1),transform 1.3s linear'; wc.style.opacity = 0; wc.style.transform = 'scale(1.06)';
         lb.style.transition = 'opacity .5s'; lb.style.opacity = 0;
         setTimeout(bgOff, 300); setTimeout(function () { done(); }, 450);
-        setTimeout(function () { var j = K.frames.indexOf(api.draw); if (j >= 0) K.frames.splice(j, 1); ov.remove(); ov = null; }, 1900);
+        setTimeout(function () { var j = K.frames.indexOf(api.draw); if (j >= 0) K.frames.splice(j, 1); ov.remove(); ov = null; }, 1700);
       });
     }
   };
